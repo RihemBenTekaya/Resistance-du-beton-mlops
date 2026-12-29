@@ -37,3 +37,11 @@
 - Meilleur modèle : essai-3, prouvé par le tri des runs sur la RMSE (5,204 MPa).
 - Git garde le code ; MLflow garde aussi les paramètres, les scores et le modèle de chaque essai.
 - Limite : mlflow.db reste sur mon PC, une autre personne doit relancer le script.
+
+
+## TP4 : registry et API
+
+- Le modèle officiel est beton-model@champion (essai-3).
+- Pour changer de modèle, on déplace l'alias et on redémarre l'API, sans modifier le code.
+- Une application envoie un mélange en JSON à /predict et reçoit la résistance en MPa.
+- Les données invalides (eau négative, âge supérieur à 365 jours) sont refusées avec le code 422.
