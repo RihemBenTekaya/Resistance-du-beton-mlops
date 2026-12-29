@@ -30,3 +30,10 @@
    - le `.gitignore` et l'historique complet des 3 essais (`git log --oneline`).
 
    Cependant, `model.pkl` et `venv/` sont volontairement exclus de Git : le collègue doit recréer son environnement virtuel et réentraîner le modèle. De plus, de légères différences de versions (par exemple Python `3.11.9` vs `3.14.2` / `scikit-learn 1.8.0`) peuvent légèrement modifier les décimales des métriques (ex. Essai 2 : RMSE `7.153` vs `7.149`, Essai 3 : RMSE `5.204` vs `5.203`). Le suivi complet des artefacts (`model.pkl`), des paramètres, des métriques et de l'environnement sera résolu avec **MLflow** dans les TP3–4.
+
+
+## TP3 : MLflow
+
+- Meilleur modèle : essai-3, prouvé par le tri des runs sur la RMSE (5,204 MPa).
+- Git garde le code ; MLflow garde aussi les paramètres, les scores et le modèle de chaque essai.
+- Limite : mlflow.db reste sur mon PC, une autre personne doit relancer le script.
