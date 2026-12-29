@@ -1,0 +1,32 @@
+# Réflexion — TP2 (Projet : Prédiction de la résistance du béton)
+
+1. **Quel est le meilleur des 3 modèles ? Peut-on le prouver ?**
+   -> **Oui.** Grâce à Git, chaque essai est conservé dans un commit distinct sur la branche `develop`, avec son code, ses sorties exécutées et un message explicite (`git log --oneline` et `git diff HEAD~1 HEAD`) :
+
+   | Commit | Essai | Modèle | MAE (MPa) | RMSE (MPa) | R² |
+   |---|---|---|---:|---:|---:|
+   | `0d6466c` | Essai 1 | `LinearRegression()` | 8.895 | 11.191 | 0.580 |
+   | `19f832d` | Essai 2 | `RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42)` | 5.462 | 7.149 | 0.829 |
+   | `ec4e04a` | Essai 3 | `RandomForestRegressor(n_estimators=200, random_state=42)` | **3.533** | **5.203** | **0.909** |
+
+   L'**Essai 3** (forêt aléatoire, 200 arbres, profondeur libre, commit `ec4e04a`) est clairement le meilleur des trois modèles sur le jeu de test (RMSE le plus bas à `5.203` MPa et R² le plus élevé à `0.909`). La régression linéaire reste limitée car la relation entre la composition/l'âge du béton et sa résistance n'est pas linéaire, et la forêt de l'Essai 2 est bridée par `max_depth=5`.
+
+2. **Peut-on redonner exactement le modèle de l'Essai 1 ?**
+   -> **Oui, pour le code et les données.** Avec la commande :
+   ```bash
+   git checkout 0d6466c -- notebooks/beton_model.ipynb
+   ```
+   on retrouve immédiatement le notebook exact de l'Essai 1 (`LinearRegression()` avec les métriques `MAE: 8.895, RMSE: 11.191, R2: 0.580`), puis on peut revenir à la version la plus récente (`ec4e04a`) avec :
+   ```bash
+   git restore --staged notebooks/beton_model.ipynb
+   git checkout HEAD -- notebooks/beton_model.ipynb
+   ```
+   En revanche, le fichier binaire `model.pkl` étant exclu par `.gitignore` (`*.pkl`), il faut ré-exécuter le notebook pour régénérer le modèle entraîné.
+
+3. **Un camarade peut-il reproduire notre travail sur une autre machine ?**
+   -> **Oui pour le code, les données et l'historique (partiellement pour l'environnement et le modèle binaire).** En clonant le dépôt (`git clone https://github.com/RihemBenTekaya/Resistance-du-beton-mlops.git`), un collègue récupère immédiatement :
+   - le code (`data/telecharger_data.py`, `notebooks/beton_model.ipynb`),
+   - le jeu de données nettoyé (`data/beton_data.csv`, 1005 lignes × 9 colonnes),
+   - le `.gitignore` et l'historique complet des 3 essais (`git log --oneline`).
+
+   Cependant, `model.pkl` et `venv/` sont volontairement exclus de Git : le collègue doit recréer son environnement virtuel et réentraîner le modèle. De plus, de légères différences de versions (par exemple Python `3.11.9` vs `3.14.2` / `scikit-learn 1.8.0`) peuvent légèrement modifier les décimales des métriques (ex. Essai 2 : RMSE `7.153` vs `7.149`, Essai 3 : RMSE `5.204` vs `5.203`). Le suivi complet des artefacts (`model.pkl`), des paramètres, des métriques et de l'environnement sera résolu avec **MLflow** dans les TP3–4.
