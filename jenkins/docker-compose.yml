@@ -1,0 +1,24 @@
+# Serveur Jenkins du projet béton
+name: beton-jenkins
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-beton
+    # root : nécessaire pour le socket Docker de Docker Desktop (TP)
+    user: root
+    environment:
+      # ne pas garder les paquets téléchargés (espace disque)
+      PIP_NO_CACHE_DIR: "1"
+    ports:
+      # http://localhost:8081 (8080 est déjà pris par le Jenkins du projet churn)
+      # 127.0.0.1 : accessible depuis ce poste seulement ; ngrok fonctionne quand même
+      - "127.0.0.1:8081:8080"
+    volumes:
+      # configuration et historique conservés
+      - jenkins-data:/var/jenkins_home
+      # Jenkins utilise le moteur Docker du poste
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins-data:
