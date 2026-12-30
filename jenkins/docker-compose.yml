@@ -21,6 +21,8 @@ services:
       - jenkins-data:/var/jenkins_home
       # Jenkins utilise le moteur Docker du poste
       - /var/run/docker.sock:/var/run/docker.sock
+    # relancer Jenkins quand il redémarre (installation de plugins)
+    restart: unless-stopped
 
 volumes:
   jenkins-data:
