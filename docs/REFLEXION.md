@@ -68,3 +68,4 @@
 - Le jeton GitHub est stocké dans les Credentials de Jenkins, jamais dans le Jenkinsfile.
 - Le socket Docker donne à Jenkins le contrôle complet du Docker du poste : à réserver à un poste personnel et à un dépôt de confiance.
 - Pour publier sur GHCR, le jeton de Jenkins doit avoir le droit `write:packages` : sans lui, la connexion réussit mais l'envoi de l'image est refusé (`permission_denied`).
+- Le webhook prévient Jenkins à chaque push : le build démarre tout seul. Si ngrok est arrêté, le push n'est pas signalé et il reste le scan quotidien ou un lancement manuel.
