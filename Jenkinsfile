@@ -45,9 +45,10 @@ pipeline {
                                                   passwordVariable: 'GH_TOKEN')]) {
                     sh '''
                     echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-                    IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z)/beton-api:jenkins-$BUILD_NUMBER
-                    docker tag beton-api:jenkins-$BUILD_NUMBER $IMAGE
-                    docker push $IMAGE
+                    # nom en minuscules et sans espace, exigé par GHCR
+                    IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z | tr -d "[:space:]")/beton-api:jenkins-$BUILD_NUMBER
+                    docker tag beton-api:jenkins-$BUILD_NUMBER "$IMAGE"
+                    docker push "$IMAGE"
                     '''
                 }
             }
