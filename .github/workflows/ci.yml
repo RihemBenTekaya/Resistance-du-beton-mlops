@@ -65,6 +65,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publier l'image
         if: github.ref == 'refs/heads/develop'
+        # bash explicite : active pipefail, l'échec de docker push n'est pas masqué
+        shell: bash
         run: |
-          docker push "$IMAGE:latest"
-          docker push "$IMAGE:$GITHUB_SHA"
+          # en cas d'échec, le message de Docker s'affiche dans le résumé du run
+          for TAG in "$GITHUB_SHA" latest; do
+            docker push "$IMAGE:$TAG" 2>&1 | tee push.log || {
+              echo "::error::$(tail -n 1 push.log)"; exit 1; }
+          done
