@@ -1,0 +1,37 @@
+# Deux services : le serveur MLflow et l'API béton
+name: beton
+
+services:
+
+  # ----- Service 1 : serveur MLflow (tracking + registry) -----
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    # --allowed-hosts : noms d'hôte acceptés (sinon erreur 403)
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
+    ports:
+      - "5000:5000"
+    # la base et les modèles survivent à la suppression du conteneur
+    volumes:
+      - mlflow-data:/mlflow
+
+  # ----- Service 2 : l'API -----
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # le nom du service sert d'adresse sur le réseau Compose
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      # remplace la valeur ENV du Dockerfile
+      MODEL_URI: models:/beton-model@champion
+    depends_on:
+      - mlflow
+    # relancer l'API si MLflow n'est pas encore prêt
+    restart: on-failure
+
+volumes:
+  mlflow-data:

@@ -1,0 +1,10 @@
+mlruns/
+mlflow.db
+__pycache__/
+venv/
+.git/
+*.csv
+notebooks/
+docs/
+# ancien modèle du TP2 à la racine (api/model/ doit rester accessible)
+/model.pkl

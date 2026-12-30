@@ -45,3 +45,13 @@
 - Pour changer de modèle, on déplace l'alias et on redémarre l'API, sans modifier le code.
 - Une application envoie un mélange en JSON à /predict et reçoit la résistance en MPa.
 - Les données invalides (eau négative, âge supérieur à 365 jours) sont refusées avec le code 422.
+
+
+## TP5 : Docker et Docker Compose
+
+- L'image contient Python, les bibliothèques, le code et le modèle ; un conteneur est cette image en cours d'exécution.
+- `requirements.txt` est copié avant `app.py` : modifier le code ne relance pas l'installation des bibliothèques (cache).
+- La même API donne les mêmes prédictions sans Docker, dans un conteneur et sous Compose (38,63 MPa à 3 jours, 73,35 MPa à 28 jours). Seule la variable `MODEL_URI` change.
+- Sous Compose, l'API appelle `http://mlflow:5000` : dans un conteneur, `localhost` désigne le conteneur lui-même.
+- `docker compose down` garde le volume `mlflow-data` donc le modèle ; `down -v` efface tout et il faut relancer `registry/enregistrer_modele.py`.
+- Le dossier `api/model/` n'est pas dans Git : c'est un fichier binaire que `registry/exporter_modele.py` sait recréer.
