@@ -67,3 +67,4 @@
 - GitHub Actions ne demande aucune installation ; Jenkins tourne sur notre poste et a besoin d'un webhook et d'une adresse publique (ngrok).
 - Le jeton GitHub est stocké dans les Credentials de Jenkins, jamais dans le Jenkinsfile.
 - Le socket Docker donne à Jenkins le contrôle complet du Docker du poste : à réserver à un poste personnel et à un dépôt de confiance.
+- Pour publier sur GHCR, le jeton de Jenkins doit avoir le droit `write:packages` : sans lui, la connexion réussit mais l'envoi de l'image est refusé (`permission_denied`).
