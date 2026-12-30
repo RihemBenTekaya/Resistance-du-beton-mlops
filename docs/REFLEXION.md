@@ -55,3 +55,15 @@
 - Sous Compose, l'API appelle `http://mlflow:5000` : dans un conteneur, `localhost` désigne le conteneur lui-même.
 - `docker compose down` garde le volume `mlflow-data` donc le modèle ; `down -v` efface tout et il faut relancer `registry/enregistrer_modele.py`.
 - Le dossier `api/model/` n'est pas dans Git : c'est un fichier binaire que `registry/exporter_modele.py` sait recréer.
+
+
+## TP6 : CI/CD avec GitHub Actions et Jenkins
+
+- CI : chaque push est testé sur une machine neuve. CD : l'image Docker est publiée automatiquement depuis `develop`.
+- Le pipeline réentraîne le modèle, car `api/model/` n'est pas dans Git ; `random_state=42` rend le résultat reproductible.
+- Les tests vérifient l'API et aussi le modèle : R² supérieur à 0,85 sur le jeu de test, et résistance plus élevée à 28 jours qu'à 3 jours.
+- Une erreur volontaire dans `/health` a rendu la CI rouge : le job `image` n'a pas démarré (`needs: tests`), donc aucune image cassée n'a été construite.
+- La publication est réservée à `develop`, pour que `latest` soit toujours une version validée.
+- GitHub Actions ne demande aucune installation ; Jenkins tourne sur notre poste et a besoin d'un webhook et d'une adresse publique (ngrok).
+- Le jeton GitHub est stocké dans les Credentials de Jenkins, jamais dans le Jenkinsfile.
+- Le socket Docker donne à Jenkins le contrôle complet du Docker du poste : à réserver à un poste personnel et à un dépôt de confiance.
