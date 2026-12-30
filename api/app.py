@@ -32,7 +32,7 @@ class Melange(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ko"}
+    return {"status": "ok"}
 
 
 @app.post("/predict")
