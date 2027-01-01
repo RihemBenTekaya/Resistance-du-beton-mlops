@@ -37,6 +37,7 @@
 - Meilleur modèle : essai-3, prouvé par le tri des runs sur la RMSE (5,204 MPa).
 - Git garde le code ; MLflow garde aussi les paramètres, les scores et le modèle de chaque essai.
 - Limite : mlflow.db reste sur mon PC, une autre personne doit relancer le script.
+- Métriques : la cible est un nombre, donc l'accuracy n'a pas de sens. La MAE donne l'erreur moyenne en MPa, la RMSE pénalise les grosses erreurs, le R² mesure la part de variation expliquée.
 
 
 ## TP4 : registry et API

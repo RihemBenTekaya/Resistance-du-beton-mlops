@@ -1,0 +1,55 @@
+name: beton
+
+services:
+  # 1. Serveur MLflow : suivi et registry
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # 2. Enregistre le champion s'il n'existe pas, puis s'arrête
+  init-modele:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: base
+    command: python registry/enregistrer_modele.py
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ../registry:/app/registry:ro
+      - ../data:/app/data:ro
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  # 3. L'API : charge le champion depuis le serveur MLflow
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: base
+    ports:
+      - "8000:8000"
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_URI: models:/beton-model@champion
+    depends_on:
+      init-modele:
+        condition: service_completed_successfully
+    restart: on-failure
+
+volumes:
+  mlflow-data:
