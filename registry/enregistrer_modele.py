@@ -1,8 +1,12 @@
 """Entraîne le champion et l'enregistre dans le serveur MLflow de Docker Compose."""
+import os
+import sys
+
 import mlflow
 import mlflow.sklearn
 import pandas as pd
 from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import train_test_split
@@ -10,7 +14,16 @@ from sklearn.model_selection import train_test_split
 NOM = "beton-model"
 
 # Le serveur est joignable depuis le poste grâce au port publié
-mlflow.set_tracking_uri("http://localhost:5000")
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000"))
+
+# Un champion existe déjà : rien à faire
+try:
+    actuel = MlflowClient().get_model_version_by_alias(NOM, "champion")
+    print("Champion déjà présent : version", actuel.version)
+    sys.exit()
+except MlflowException:
+    pass
+
 mlflow.set_experiment("beton-docker")
 
 df = pd.read_csv("data/beton_data.csv")

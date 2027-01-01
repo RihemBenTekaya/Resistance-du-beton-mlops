@@ -16,7 +16,7 @@ pipeline {
         }
         stage('Entrainer') {
             steps {
-                sh 'venv/bin/python training/entrainer_ci.py'
+                sh 'venv/bin/python ci/entrainer_ci.py'
             }
         }
         stage('Tests') {
@@ -32,7 +32,7 @@ pipeline {
         }
         stage('Image Docker') {
             steps {
-                sh 'docker build -t beton-api:jenkins-$BUILD_NUMBER .'
+                sh 'docker build -f docker/Dockerfile -t beton-api:jenkins-$BUILD_NUMBER .'
             }
         }
         stage('Publier sur GHCR') {

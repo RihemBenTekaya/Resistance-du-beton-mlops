@@ -38,13 +38,11 @@ flowchart LR
 ## Lancer le projet
 
 ```powershell
-pip install -r requirements.txt -r requirements-dev.txt
-python training/entrainer_ci.py
-docker compose up -d --build
-python registry/enregistrer_modele.py
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-La dernière commande sert seulement au premier démarrage.
+MLflow démarre, le modèle est enregistré, puis l'API se lance.
+
 API : http://localhost:8000/docs, MLflow : http://localhost:5000
 
 ## Organisation
@@ -55,5 +53,8 @@ API : http://localhost:8000/docs, MLflow : http://localhost:5000
 - registry/ : modèle champion
 - api/ : API FastAPI
 - tests/ : tests
+- ci/ : entraînement dans le pipeline
+- docker/ : Dockerfile et Docker Compose
+- k8s/ : manifestes Kubernetes
 - jenkins/ : serveur Jenkins
 - docs/ : réflexion et captures
