@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beton-config
+  namespace: beton
+data:
+  MODEL_URI: "model"
