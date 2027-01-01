@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: beton-api:1.0
+          image: beton-api:2.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
